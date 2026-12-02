@@ -39,9 +39,3 @@ Fairness (recall at the threshold): sex {'Female': 0.73, 'Male': 0.862}, age {'1
 72%–87%. Race is excluded from the features and used only for this audit.
 **Finding:** one global threshold gives only 26% recall for 18–44s, because their base rate is low. Recommended
 fix: age-band-specific thresholds (or a separate young-adult programme), evaluated with the same audit.
-
-## Resume bullets (auto-generated from the numbers above)
-- Analysed **320K CDC BRFSS survey records** with SQL cohort analysis and adjusted logistic regression; quantified risk drivers (OR 1.68 per decade of age, stroke OR 2.84) and showed how age confounding inflates crude associations.
-- Compared logistic regression, random forest and LightGBM with class weighting and SMOTE under stratified CV; selected a **calibrated LightGBM (ROC-AUC 0.84, PR-AUC 0.34, Brier 0.066 vs 0.164 class-weighted)** after finding SMOTE and reweighting distorted probabilities without improving ranking.
-- Tuned the decision threshold for screening: **81% recall** vs 6% at the default; top 20% of risk scores captured 64% of cases.
-- Built risk tiers (top tier: 41% observed rate, 30% of cases from 6% of people), SHAP explanations and a fairness audit across sex, age and race that surfaced a young-adult recall gap; deployed a Streamlit risk calculator with per-person driver explanations.

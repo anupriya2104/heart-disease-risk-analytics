@@ -71,12 +71,6 @@ Fairness (recall at the threshold): sex {m['fair_recall_by_sex']}, age {m['fair_
 {m['fair_race_recall_range'][0]:.0%}–{m['fair_race_recall_range'][1]:.0%}. Race is excluded from the features and used only for this audit.
 **Finding:** one global threshold gives only {young:.0%} recall for 18–44s, because their base rate is low. Recommended
 fix: age-band-specific thresholds (or a separate young-adult programme), evaluated with the same audit.
-
-## Resume bullets (auto-generated from the numbers above)
-- Analysed **{a['rows'] / 1000:.0f}K CDC BRFSS survey records** with SQL cohort analysis and adjusted logistic regression; quantified risk drivers (OR {a['or_per_decade_of_age']} per decade of age, stroke OR {a['stroke_adjusted_or']}) and showed how age confounding inflates crude associations.
-- Compared logistic regression, random forest and LightGBM with class weighting and SMOTE under stratified CV; selected a **calibrated LightGBM (ROC-AUC {m['test_auc']:.2f}, PR-AUC {m['test_pr_auc']:.2f}, Brier {m['brier_calibrated']:.3f} vs {m['brier_weighted']:.3f} class-weighted)** after finding SMOTE and reweighting distorted probabilities without improving ranking.
-- Tuned the decision threshold for screening: **{op['recall']:.0%} recall** vs {d05['recall']:.0%} at the default{lr_bullet}; top 20% of risk scores captured {m['top20_capture']:.0%} of cases.
-- Built risk tiers (top tier: {vh['observed']:.0%} observed rate, {vh['case_share']:.0%} of cases from {vh['population_share']:.0%} of people), SHAP explanations and a fairness audit across sex, age and race that surfaced a young-adult recall gap; deployed a Streamlit risk calculator with per-person driver explanations.
 """
 (ROOT / "RESULTS.md").write_text(results)
 print(f"\nDone in {time.time() - t0:.0f}s -> RESULTS.md. Launch: streamlit run app.py")

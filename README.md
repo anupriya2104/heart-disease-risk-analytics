@@ -15,27 +15,43 @@ the people running the programme need to understand and trust the scores.
 | 5. Trust | **Fairness audit** by sex, age band and race | SHAP global + per-person explanations |
 | 6. App (`app.py`) | Population dashboard | Risk calculator with tier, referral flag and driver chart |
 
-See **[RESULTS.md](RESULTS.md)** for the numbers (regenerated on every run).
+## Key results (real data: CDC BRFSS 2020, 319,795 respondents)
+
+| | |
+|---|---|
+| Final model | Calibrated LightGBM: **ROC-AUC 0.84**, PR-AUC 0.34 (3.9× random), Brier 0.066 |
+| Screening threshold | **81% recall** on an untouched test set (vs 6% at the default 0.5), precision 22%, flags 31% of people |
+| Ranking | The top 20% of risk scores capture **64%** of cases; the top tier has a 41% observed rate |
+| Epidemiology | Each decade of age multiplies the odds by **1.68**; stroke's odds ratio drops from **7.08 crude to 2.84 adjusted**, because much of the raw association is age |
+| Honest findings | Logistic regression ranks almost as well (AUC 0.840 vs 0.842); SMOTE *lowered* AUC by 0.04; one global threshold gives only **26% recall for ages 18–44**, so age-band thresholds are recommended |
+
+| Calibration | Fairness audit |
+|---|---|
+| ![Calibration](reports/figures/05_calibration.png) | ![Fairness](reports/figures/10_fairness.png) |
+
+Full numbers are in **[RESULTS.md](RESULTS.md)**, regenerated on every run.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-python run_all.py          # ~10 min on a laptop (5 models x 3-fold CV on 256K rows)
+python run_all.py          # about 1-2 min on a laptop (5 models x 3-fold CV on 256K rows)
 streamlit run app.py
 ```
 
-## Using the real Kaggle data (do this before quoting numbers)
+## Data
+
+The results above come from the real Kaggle file. To reproduce them:
 
 1. Download `heart_2020_cleaned.csv` from [Kaggle — Personal Key Indicators of Heart Disease](https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease)
    (use the **2020** file; the 2022 files have different columns)
-2. Delete `data/raw/*` (including the hidden `.synthetic` marker) and put the CSV there
+2. Put the CSV in `data/raw/` (if a demo run created a hidden `.synthetic` marker there, delete it)
 3. `python run_all.py`
 
-The default run uses `src/generate_data.py`, which writes a file with the same 18 columns, size (319,795 rows)
-and prevalence (8.6%), with risk factors correlated as in real populations.
+Without the CSV, `run_all.py` falls back to `src/generate_data.py`, a demo generator with the same 18 columns, size (319,795 rows)
+and prevalence (8.6%), and RESULTS.md is then clearly marked as synthetic.
 
-## Key design decisions (interview talking points)
+## Key design decisions
 
 - **PR-AUC over accuracy.** With 8.6% positives, predicting "no" for everyone is 91% accurate. PR-AUC shows
   how well the model finds the rare positives; random PR-AUC equals the prevalence.
